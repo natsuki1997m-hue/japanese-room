@@ -53,6 +53,8 @@
   .rate{border:0;border-radius:14px;padding:16px 10px;font-size:15px;font-weight:700;color:#fff;line-height:1.35}
   .rate small{display:block;font-weight:400;font-size:12px;opacity:.92}
   .r-ok{background:var(--green)} .r-slow{background:var(--amber)} .r-hint{background:var(--blue)} .r-no{background:var(--rose)}
+  .choice{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-top:16px}
+  @media(max-width:420px){.choice{grid-template-columns:1fr}}
   .rate.suggest{outline:3px solid var(--ink);outline-offset:2px}
   .sum{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:14px;color:var(--soft);margin:4px 0 18px}
   .sum b{color:var(--ink)}
@@ -125,12 +127,13 @@
         <button class="slow" id="slowBtn">🐢 ゆっくり<small class="en">Slowly</small></button>
       </div>
 
-      <label class="first" for="ans">えいごで いみは なんですか？<small class="en">What does it mean in English?</small></label>
+      <label class="first" for="ans">えいごで いみは？（かけたら かいてね）<small class="en">What does it mean? (type it if you can)</small></label>
       <textarea id="ans" placeholder="ここに かいてください (Type here)"></textarea>
 
-      <div class="actions">
-        <button class="btn" id="hintBtn">💡 ヒント<small class="en">Hint</small></button>
-        <button class="btn primary" id="checkBtn">こたえ<small class="en">Check answer</small></button>
+      <div class="choice" id="stage1">
+        <button class="rate r-ok" id="gotBtn">✅ わかった！<small>I got it</small></button>
+        <button class="rate r-hint" id="hintBtn">💡 ヒント<small>Hint</small></button>
+        <button class="rate r-no" id="noBtn">わからない<small>I don't know</small></button>
       </div>
 
       <div class="box hint hidden" id="hintBox">
@@ -146,12 +149,18 @@
       </div>
 
       <div id="rateWrap" class="hidden">
-        <div class="rate-title">どうでしたか？ <span style="font-weight:400;color:var(--soft);font-size:12px">How was it?</span></div>
-        <div class="rates">
-          <button class="rate r-ok" data-r="ok">わかった！<small>I knew it</small></button>
-          <button class="rate r-slow" data-r="slow">わかったけど<br>じかんが かかった<small>I knew it, but it took time</small></button>
-          <button class="rate r-hint" data-r="hint">ヒントを きいて<br>わかった<small>The hint helped me</small></button>
-          <button class="rate r-no" data-r="no">わからなかった<small>I didn't know</small></button>
+        <div id="rates3">
+          <div class="rate-title">あってましたか？ <span style="font-weight:400;color:var(--soft);font-size:12px">Was it right?</span></div>
+          <div class="choice">
+            <button class="rate r-ok" data-r="ok">あってた！<small>Right</small></button>
+            <button class="rate r-slow" data-r="slow">あってたけど<br>じかんが かかった<small>Right, but slow</small></button>
+            <button class="rate r-no" data-r="no">ちがった<small>Wrong</small></button>
+          </div>
+        </div>
+        <div id="nextOnly" class="hidden">
+          <div class="choice" style="grid-template-columns:1fr">
+            <button class="rate r-slow" data-r="no" style="background:var(--ink)">つぎへ →<small>Next</small></button>
+          </div>
         </div>
       </div>
     </div>
@@ -313,7 +322,7 @@ function loadLog(){ try{ return JSON.parse(localStorage.getItem(KEY)||"[]"); }ca
 function saveLog(log){ memLog = log; try{ localStorage.setItem(KEY, JSON.stringify(log)); }catch(e){} }
 
 /* ---------- Practice ---------- */
-let idx = 0, hintUsed = false, startedAt = null, listens = 0, sessionResults = [];
+let idx = 0, hintUsed = false, startedAt = null, listens = 0, sessionResults = [], decidedSec = null;
 const cur_ = () => cards[idx];
 
 function showCard(){
@@ -331,8 +340,9 @@ function showCard(){
   $("hintBox").classList.add("hidden");
   $("answerBox").classList.add("hidden");
   $("rateWrap").classList.add("hidden");
-  $("hintBtn").disabled = false; $("checkBtn").disabled = false;
-  document.querySelectorAll(".rate").forEach(b=>b.classList.remove("suggest"));
+  $("stage1").classList.remove("hidden");
+  $("rates3").classList.remove("hidden"); $("nextOnly").classList.add("hidden");
+  decidedSec = null;
   $("cardView").classList.remove("hidden");
   $("doneView").classList.add("hidden");
 }
@@ -348,30 +358,38 @@ function playHint(){
 $("hintListen").onclick = playHint;
 $("ans").addEventListener("input", startTimer);
 $("hintBtn").onclick = ()=>{ startTimer(); hintUsed = true; $("hintBox").classList.remove("hidden"); playHint(); };
-$("checkBtn").onclick = ()=>{
+function reveal(mode){
   const c = cur_();
   startTimer();
+  decidedSec = Math.round((Date.now()-startedAt)/1000);
   $("meaning").textContent = c.meaning;
   $("answerScript").innerHTML = ruby(c.word_script);
   const mine = $("ans").value.trim();
-  $("yours").textContent = mine ? "あなたの こたえ: " + mine : "こたえを かいていません。";
+  $("yours").textContent = mine ? "あなたの こたえ: " + mine : "";
   $("answerBox").classList.remove("hidden");
+  $("stage1").classList.add("hidden");
+  $("hintBox").classList.add("hidden");
+  $("ans").disabled = true;
   $("rateWrap").classList.remove("hidden");
-  $("ans").disabled = true; $("checkBtn").disabled = true;
-  if(hintUsed) document.querySelector('.rate[data-r="hint"]').classList.add("suggest");
+  $("rates3").classList.toggle("hidden", mode === "no");
+  $("nextOnly").classList.toggle("hidden", mode !== "no");
   $("rateWrap").scrollIntoView({behavior:"smooth", block:"nearest"});
-};
-document.querySelectorAll(".rate").forEach(b=>{
+}
+$("gotBtn").onclick = ()=>reveal("got");
+$("noBtn").onclick = ()=>reveal("no");
+document.querySelectorAll(".rate[data-r]").forEach(b=>{
   b.onclick = ()=>{
     const c = cur_();
+    let r = b.dataset.r;
+    if(hintUsed && (r === "ok" || r === "slow")) r = "hint";   // got it only after hearing the hint
     const log = loadLog();
     log.push({
-      id: c.id, speak: c.word_speak, rating: b.dataset.r, hintUsed, listens,
-      sec: Math.round((Date.now()-(startedAt||Date.now()))/1000),
+      id: c.id, speak: c.word_speak, rating: r, hintUsed, listens,
+      sec: decidedSec != null ? decidedSec : Math.round((Date.now()-(startedAt||Date.now()))/1000),
       answer: $("ans").value.trim(), ts: Date.now()
     });
     saveLog(log);
-    sessionResults.push(b.dataset.r);
+    sessionResults.push(r);
     idx++;
     if(idx < cards.length){ showCard(); window.scrollTo({top:0,behavior:"smooth"}); }
     else finishSession();
