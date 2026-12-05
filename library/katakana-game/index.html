@@ -321,6 +321,12 @@ function goHome(){
   $('m-home').innerHTML=mascot('hello');
   renderHome();show('s-home');
 }
+function puzHint(p,wp){
+  let best=null;
+  ROWS.forEach(r=>{if(S.sel.has(r.id))return;const n=wordsFor(p.concat(r.u)).length-wp;if(n>0&&(!best||n>best.n))best={r,n}});
+  if(!p.length)return 'Pick letters, then words unlock.';
+  const need=2-wp;
+  return best?`Need ${need} more word${need>1?'s':''}. Try adding ${best.r.l}${best.r.set==='p'?' (ッ・ー)':''}: +${best.n} word${best.n>1?'s':''}.`:'Pick more letters to unlock words.'}
 function renderHome(){
   const n=Object.values(S.stats).filter(s=>mastery(s)===3).length;
   $('homeMsg').innerHTML=n?`Welcome back! <b>${n}</b> of your letters have bloomed 🌸. What shall we grow today?`:`Hello! Pick the letters you want to practice, then choose an activity.`;
@@ -335,7 +341,7 @@ function renderHome(){
    {k:'sound',ic:'spk',t:'Sound Match',d:'Hear it, find the letter.',on:sp},
    {k:'catch',ic:'leaf',t:'Letter Catch',d:'Tap the falling letter you hear.',on:sp},
    {k:'dict',ic:'note',t:'Listen & Write',d:'Hear it, write it.',on:sp},
-   {k:'puzzle',ic:'puz',t:'Word Puzzle',d:wp>=2?'Build the word for the picture.':'Pick more letters to unlock words.',on:wp>=2},
+   {k:'puzzle',ic:'puz',t:'Word Puzzle',d:wp>=2?'Build the word for the picture.':puzHint(p,wp),on:wp>=2},
    {k:'memory',ic:'card',t:'Memory Match',d:memUnits(soundUnits()).length>=3?'Match letters with pictures.':'Pick more letters to unlock.',on:memUnits(soundUnits()).length>=3},
    {k:'garden',ic:'flw',t:'My Garden',d:'See how your letters are growing.',on:true,wide:true}];
   $('menu').innerHTML=M.map(m=>`<button class="mode m-${m.k} ${m.wide?'wide':''}" data-mode="${m.k}" ${m.on?'':'disabled'}><div class="ic">${ICO[m.ic]}</div><div><b>${m.t}</b><span class="d">${m.d}</span></div></button>`).join('');
