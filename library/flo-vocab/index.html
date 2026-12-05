@@ -202,45 +202,49 @@
   <!-- RECORDING (teacher) -->
   <section id="rec" class="hidden">
     <div class="seg">
-      <button class="on" id="segMake">⏺ ろくおん<br><span class="sub" style="color:inherit;opacity:.8">Cards</span></button>
-      <button id="segTest">📝 テスト<br><span class="sub" style="color:inherit;opacity:.8">Class test</span></button>
+      <button class="on" id="segMake">🗂 Cards</button>
+      <button id="segTest">📝 Class test</button>
     </div>
     <div id="recMake">
-    <div class="card">
-      <h2 class="h2" id="formTitle">あたらしい カードを つくる</h2>
-      <div class="sub">せんせいが ろくおんして カードを つくります。</div>
+    <div class="card hidden" id="formCard" style="margin-bottom:14px">
+      <h2 class="h2" id="formTitle">New card</h2>
+      <div class="sub">Type the word, meaning and example sentence, then record the audio.</div>
 
-      <label for="fWord">① ことば（「きく」で ながれる ところ）</label>
+      <label for="fWord">① Word (played by 「きく」)</label>
       <input type="text" id="fWord" placeholder="{電気|でんき}をつける" autocomplete="off">
-      <div class="sub">かんじの ふりがなは {かんじ|ふりがな} と かきます。</div>
+      <div class="sub">Furigana: write {漢字|かな}, e.g. {電気|でんき}</div>
       <div class="prev" id="fWordPrev"></div>
       <div class="recbox">
-        <button class="recbtn" id="wRecBtn">⏺ ろくおん</button>
-        <button class="btn small" id="wPlay" disabled>▶ きく</button>
-        <span class="recstat" id="wStat">まだ ろくおん なし</span>
+        <button class="recbtn" id="wRecBtn">⏺ Record</button>
+        <button class="btn small" id="wPlay" disabled>▶ Play</button>
+        <span class="recstat" id="wStat">No recording yet</span>
       </div>
 
-      <label for="fMeaning">② いみ（えいご）</label>
+      <label for="fMeaning">② Meaning (English)</label>
       <input type="text" id="fMeaning" placeholder="to turn on the light" autocomplete="off">
 
-      <label for="fSent">③ れいぶん（「ヒント」で でる ぶん）</label>
+      <label for="fSent">③ Example sentence (played by 「ヒント」)</label>
       <input type="text" id="fSent" placeholder="へやが くらいので、{電気|でんき}をつけます。" autocomplete="off">
       <div class="prev" id="fSentPrev"></div>
       <div class="recbox">
-        <button class="recbtn" id="sRecBtn">⏺ ろくおん</button>
-        <button class="btn small" id="sPlay" disabled>▶ きく</button>
-        <span class="recstat" id="sStat">まだ ろくおん なし</span>
+        <button class="recbtn" id="sRecBtn">⏺ Record</button>
+        <button class="btn small" id="sPlay" disabled>▶ Play</button>
+        <span class="recstat" id="sStat">No recording yet</span>
       </div>
 
       <div class="actions">
-        <button class="btn primary" id="saveCard">ほぞん</button>
-        <button class="btn hidden" id="cancelEdit">キャンセル</button>
+        <button class="btn primary" id="saveCard">Save</button>
+        <button class="btn" id="cancelEdit">Cancel</button>
       </div>
       <div class="msg" id="formMsg"></div>
     </div>
 
-    <div class="card" style="margin-top:14px">
-      <h2 class="h2">いまの カード</h2>
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px">
+        <h2 class="h2" style="margin:0">Cards</h2>
+        <button class="btn primary small" id="addCard">＋ Add card</button>
+      </div>
+      <div class="msg" id="listMsg"></div>
       <div class="sub" id="syncInfo" style="margin-bottom:6px"></div>
       <div class="rows" id="cardList"></div>
     </div>
@@ -248,15 +252,15 @@
 
     <div id="recTest" class="hidden">
       <div class="card" id="testStart">
-        <h2 class="h2">クラスの かくにん テスト</h2>
+        <h2 class="h2">Class test</h2>
         <div class="sub" id="testInfo"></div>
-        <div class="sub" style="margin-top:6px">先生が ことばを いって、フローさんが いみを こたえます。<br>わかった／ヒントで わかった／わからなかった を おします。</div>
+        <div class="sub" style="margin-top:6px">Say each word; Flo answers the meaning. Tap "Got it", "Got it with a hint" or "Didn't know".</div>
         <div class="actions">
-          <button class="btn primary" id="testGo">はじめる</button>
-          <label style="display:flex;align-items:center;gap:8px;margin:0;font-weight:400;font-size:14px"><input type="checkbox" id="testShuffle" checked> ランダムに ならべる</label>
+          <button class="btn primary" id="testGo">Start</button>
+          <label style="display:flex;align-items:center;gap:8px;margin:0;font-weight:400;font-size:14px"><input type="checkbox" id="testShuffle" checked> Shuffle</label>
         </div>
-        <div class="sec-title">まえの テスト</div>
-        <div id="testPast"><div class="sub">よみこみ ちゅう…</div></div>
+        <div class="sec-title">Past tests</div>
+        <div id="testPast"><div class="sub">Loading…</div></div>
       </div>
 
       <div class="card hidden" id="testRun">
@@ -264,33 +268,33 @@
         <div class="bigword" id="tWord"></div>
         <div class="tmean" id="tMean"></div>
         <div class="actions" style="justify-content:center">
-          <button class="btn" id="tPlay">🔊 ことば</button>
-          <button class="btn" id="tHint">💡 ヒント</button>
+          <button class="btn" id="tPlay">🔊 Word</button>
+          <button class="btn" id="tHint">💡 Hint</button>
         </div>
         <div class="box hint hidden" id="tHintBox">
-          <div class="tag">ヒント（れいぶん）</div>
+          <div class="tag">Hint (example sentence)</div>
           <div class="tsent" id="tSent"></div>
-          <div class="actions" style="justify-content:center"><button class="btn small" id="tSentPlay">🔊 れいぶん</button></div>
+          <div class="actions" style="justify-content:center"><button class="btn small" id="tSentPlay">🔊 Sentence</button></div>
         </div>
         <div class="choice">
-          <button class="rate r-ok" data-t="ok">わかった<small>Got it</small></button>
-          <button class="rate r-hint" data-t="hint">ヒントで わかった<small>Got it with a hint</small></button>
-          <button class="rate r-no" data-t="no">わからなかった<small>Didn't know</small></button>
+          <button class="rate r-ok" data-t="ok">Got it</button>
+          <button class="rate r-hint" data-t="hint">Got it with a hint</button>
+          <button class="rate r-no" data-t="no">Didn't know</button>
         </div>
         <div class="actions" style="justify-content:space-between">
-          <button class="btn small" id="tUndo">← ひとつ もどる</button>
-          <button class="btn small" id="tStop">ここで おわる</button>
+          <button class="btn small" id="tUndo">← Undo</button>
+          <button class="btn small" id="tStop">Finish here</button>
         </div>
       </div>
 
       <div class="card hidden" id="testDone">
-        <h2 class="h2">テスト けっか</h2>
+        <h2 class="h2">Test results</h2>
         <div class="stats" id="tStats" style="grid-template-columns:repeat(3,1fr)"></div>
         <div id="tLists"></div>
         <div class="msg" id="tSaveMsg"></div>
         <div class="actions">
-          <button class="btn primary" id="tAgain">もういちど</button>
-          <button class="btn" id="tBack">もどる</button>
+          <button class="btn primary" id="tAgain">Test again</button>
+          <button class="btn" id="tBack">Back</button>
         </div>
       </div>
     </div>
@@ -575,9 +579,9 @@ function makeRecorder(btnId, playId, statId){
   const R = { blob:null, url:null, existing:null, mr:null, stream:null, chunks:[], mime:"" };
   const btn = $(btnId), play = $(playId), stat = $(statId);
   R.refresh = ()=>{
-    if(R.blob){ stat.textContent = "ろくおん できました ✓（もういちど おすと とりなおし）"; play.disabled = false; }
-    else if(R.existing){ stat.textContent = "ろくおん あり（とりなおす ときは ⏺）"; play.disabled = false; }
-    else { stat.textContent = "まだ ろくおん なし"; play.disabled = true; }
+    if(R.blob){ stat.textContent = "Recorded ✓ (tap ⏺ again to redo)"; play.disabled = false; }
+    else if(R.existing){ stat.textContent = "Has a recording (tap ⏺ to redo)"; play.disabled = false; }
+    else { stat.textContent = "No recording yet"; play.disabled = true; }
   };
   R.reset = (existingPath)=>{
     R.blob = null; if(R.url){ URL.revokeObjectURL(R.url); R.url = null; }
@@ -585,7 +589,7 @@ function makeRecorder(btnId, playId, statId){
   };
   btn.onclick = async ()=>{
     if(R.mr && R.mr.state === "recording"){ R.mr.stop(); return; }
-    if(!navigator.mediaDevices || !window.MediaRecorder){ stat.textContent = "この ブラウザでは ろくおん できません"; return; }
+    if(!navigator.mediaDevices || !window.MediaRecorder){ stat.textContent = "This browser can't record"; return; }
     try{
       stopAll();
       R.stream = await navigator.mediaDevices.getUserMedia({audio:true});
@@ -599,14 +603,14 @@ function makeRecorder(btnId, playId, statId){
         R.blob = new Blob(R.chunks, {type});
         if(R.url) URL.revokeObjectURL(R.url);
         R.url = URL.createObjectURL(R.blob);
-        btn.textContent = "⏺ ろくおん"; btn.classList.remove("on");
+        btn.textContent = "⏺ Record"; btn.classList.remove("on");
         R.refresh();
       };
       R.mr.start();
-      btn.textContent = "■ とめる"; btn.classList.add("on");
-      stat.textContent = "ろくおん ちゅう…";
+      btn.textContent = "■ Stop"; btn.classList.add("on");
+      stat.textContent = "Recording…";
     }catch(e){
-      stat.textContent = "マイクが つかえません。ブラウザの きょかを たしかめてください。";
+      stat.textContent = "Can't use the microphone. Check the browser permission.";
     }
   };
   play.onclick = ()=>{
@@ -630,10 +634,16 @@ function resetForm(){
   $("fWord").value = ""; $("fMeaning").value = ""; $("fSent").value = "";
   $("fWordPrev").innerHTML = ""; $("fSentPrev").innerHTML = "";
   wRec.reset(null); sRec.reset(null);
-  $("formTitle").textContent = "あたらしい カードを つくる";
-  $("cancelEdit").classList.add("hidden");
+  $("formTitle").textContent = "New card";
+  $("formCard").classList.add("hidden");
 }
+function setListMsg(t, cls){ const m = $("listMsg"); m.textContent = t || ""; m.className = "msg " + (cls||""); }
 $("cancelEdit").onclick = ()=>{ resetForm(); setMsg(""); };
+$("addCard").onclick = ()=>{
+  resetForm(); setMsg(""); setListMsg("");
+  $("formCard").classList.remove("hidden");
+  window.scrollTo({top:0,behavior:"smooth"}); $("fWord").focus();
+};
 
 function extOf(type){ return /mp4|aac/.test(type) ? "m4a" : /ogg/.test(type) ? "ogg" : "webm"; }
 async function uploadClip(blob, tag){
@@ -645,10 +655,10 @@ async function uploadClip(blob, tag){
 async function removeClip(path){ if(path){ try{ await sb.storage.from(BUCKET).remove([path]); }catch(e){} } }
 
 $("saveCard").onclick = async ()=>{
-  if(!sb){ setMsg("つながりません。あとで もういちど。", "err"); return; }
+  if(!sb){ setMsg("Can't connect. Please try again later.", "err"); return; }
   const ws = $("fWord").value.trim();
-  if(!ws){ setMsg("① ことばを いれてください。", "err"); return; }
-  const btn = $("saveCard"); btn.disabled = true; setMsg("ほぞん ちゅう…");
+  if(!ws){ setMsg("Please type the word (①).", "err"); return; }
+  const btn = $("saveCard"); btn.disabled = true; setMsg("Saving…");
   try{
     let wPath = editing ? editing.word_audio_path : null;
     let sPath = editing ? editing.sentence_audio_path : null;
@@ -668,10 +678,10 @@ $("saveCard").onclick = async ()=>{
       res = await sb.from("flo_vocab_cards").insert(row);
     }
     if(res.error) throw res.error;
-    resetForm(); setMsg("ほぞん しました ✓", "ok");
+    resetForm(); setMsg(""); setListMsg("Saved ✓", "ok");
     await loadCards(); renderCardList(); idx = 0; showCard();
   }catch(e){
-    console.error(e); setMsg("ほぞん できませんでした: " + (e.message||e), "err");
+    console.error(e); setMsg("Couldn't save: " + (e.message||e), "err");
   }finally{ btn.disabled = false; }
 };
 
@@ -679,19 +689,19 @@ function renderCardList(){
   const box = $("cardList");
   const times = allCards.map(c=>c.synced_at).filter(Boolean).sort();
   $("syncInfo").textContent = times.length
-    ? `シートと どうき: ${fmtDate(new Date(times[times.length-1]).getTime())}（こんしゅうの ことば ${cards.length}／ぜんぶ ${allCards.length}）`
-    : `こんしゅうの ことば ${cards.length}／ぜんぶ ${allCards.length}`;
-  if(!allCards.length){ box.innerHTML = '<div class="empty">まだ カードが ありません。</div>'; return; }
+    ? `Synced with the sheet: ${fmtDate(new Date(times[times.length-1]).getTime())} · This week: ${cards.length} / All: ${allCards.length}`
+    : `This week: ${cards.length} / All: ${allCards.length}`;
+  if(!allCards.length){ box.innerHTML = '<div class="empty">No cards yet.</div>'; return; }
   box.innerHTML = allCards.map((c,i)=>`
     <div class="row ${c.active===false?"off":""}" data-i="${i}">
-      <div class="main">${ruby(c.word_script)}${c.active===false?'<span class="badge">こんしゅうは おやすみ</span>':""}<div class="sub">${esc(c.meaning||"")}${c.sentence_script?" ／ "+ruby(c.sentence_script):""}</div>
-        <div class="sub">ことば: ${c.word_audio_path?"🎙あり":"なし"}　れいぶん: ${c.sentence_audio_path?"🎙あり":(c.sentence_script?"なし":"—")}</div></div>
-      <button class="btn small" data-a="pw">▶ ことば</button>
-      <button class="btn small" data-a="ps">▶ れいぶん</button>
+      <div class="main">${ruby(c.word_script)}${c.active===false?'<span class="badge">Not this week</span>':""}<div class="sub">${esc(c.meaning||"")}${c.sentence_script?" ／ "+ruby(c.sentence_script):""}</div>
+        <div class="sub">Word: ${c.word_audio_path?"🎙 recorded":"no audio"} · Sentence: ${c.sentence_audio_path?"🎙 recorded":(c.sentence_script?"no audio":"—")}</div></div>
+      <button class="btn small" data-a="pw">▶ Word</button>
+      <button class="btn small" data-a="ps">▶ Sentence</button>
       <button class="btn small" data-a="up" ${i===0?"disabled":""}>↑</button>
       <button class="btn small" data-a="down" ${i===allCards.length-1?"disabled":""}>↓</button>
-      <button class="btn small" data-a="edit">なおす</button>
-      <button class="btn small" data-a="del">けす</button>
+      <button class="btn small" data-a="edit">Edit</button>
+      <button class="btn small" data-a="del">Delete</button>
     </div>`).join("");
 }
 let delArmed = null;
@@ -705,19 +715,19 @@ $("cardList").addEventListener("click", async e=>{
     $("fWord").value = c.word_script; $("fMeaning").value = c.meaning||""; $("fSent").value = c.sentence_script||"";
     $("fWordPrev").innerHTML = ruby(c.word_script); $("fSentPrev").innerHTML = ruby(c.sentence_script||"");
     wRec.reset(c.word_audio_path); sRec.reset(c.sentence_audio_path);
-    $("formTitle").textContent = "カードを なおす";
-    $("cancelEdit").classList.remove("hidden"); setMsg("");
+    $("formTitle").textContent = "Edit card";
+    $("formCard").classList.remove("hidden"); setMsg(""); setListMsg("");
     window.scrollTo({top:0,behavior:"smooth"});
   }
   else if(a==="del"){
-    if(delArmed !== c.id){ delArmed = c.id; b.textContent = "ほんとうに？"; setTimeout(()=>{ delArmed=null; b.textContent="けす"; }, 3000); return; }
+    if(delArmed !== c.id){ delArmed = c.id; b.textContent = "Sure?"; setTimeout(()=>{ delArmed=null; b.textContent="Delete"; }, 3000); return; }
     delArmed = null;
     try{
       await removeClip(c.word_audio_path); await removeClip(c.sentence_audio_path);
       const { error } = await sb.from("flo_vocab_cards").delete().eq("id", c.id);
       if(error) throw error;
       await loadCards(); renderCardList(); idx = 0; showCard();
-    }catch(err){ setMsg("けせませんでした: " + (err.message||err), "err"); }
+    }catch(err){ setListMsg("Couldn't delete: " + (err.message||err), "err"); }
   }
   else if(a==="up" || a==="down"){
     const j = a==="up" ? i-1 : i+1;
@@ -730,7 +740,7 @@ $("cardList").addEventListener("click", async e=>{
         }
       }
       await loadCards(); renderCardList(); idx = 0; showCard();
-    }catch(err){ setMsg("ならびかえ できませんでした: " + (err.message||err), "err"); }
+    }catch(err){ setListMsg("Couldn't reorder: " + (err.message||err), "err"); }
   }
 });
 
@@ -746,15 +756,15 @@ $("segMake").onclick = ()=>showSeg("make");
 $("segTest").onclick = ()=>showSeg("test");
 
 const T = { deck:[], i:0, res:[], id:"" };
-const TLABEL = {ok:"わかった", hint:"ヒントで わかった", no:"わからなかった"};
+const TLABEL = {ok:"Got it", hint:"With a hint", no:"Didn't know"};
 const TCOLOR = {ok:"#4f9d69", hint:"#4d83b8", no:"#c9566a"};
 
 async function openTestStart(){
   $("testStart").classList.remove("hidden");
   $("testRun").classList.add("hidden"); $("testDone").classList.add("hidden");
   const times = allCards.map(c=>c.synced_at).filter(Boolean).sort();
-  $("testInfo").textContent = `こんしゅうの ことば: ${cards.length}こ` +
-    (times.length ? `（シートと どうき: ${fmtDate(new Date(times[times.length-1]).getTime())}）` : "");
+  $("testInfo").textContent = `This week's words: ${cards.length}` +
+    (times.length ? ` (synced with the sheet: ${fmtDate(new Date(times[times.length-1]).getTime())})` : "");
   $("testGo").disabled = !cards.length;
   const box = $("testPast");
   if(!sb){ box.innerHTML = '<div class="sub">—</div>'; return; }
@@ -768,8 +778,8 @@ async function openTestStart(){
       const o = g[id];
       return `<div class="pastrow"><span>${fmtDate(new Date(o.t).getTime())}</span>
         <span>✅ ${o.ok}　💡 ${o.hint}　❌ ${o.no}</span></div>`;
-    }).join("") : '<div class="sub">まだ ありません。</div>';
-  }catch(e){ box.innerHTML = '<div class="sub">よみこめませんでした。</div>'; }
+    }).join("") : '<div class="sub">No tests yet.</div>';
+  }catch(e){ box.innerHTML = '<div class="sub">Couldn\'t load.</div>'; }
 }
 function shuffle(a){ a = a.slice(); for(let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; }
 $("testGo").onclick = ()=>{
@@ -784,7 +794,7 @@ function showTestCard(){
   $("tWord").innerHTML = ruby(c.word_script);
   $("tMean").textContent = c.meaning || "";
   $("tHintBox").classList.add("hidden");
-  $("tSent").innerHTML = ruby(c.sentence_script || "（れいぶんなし）");
+  $("tSent").innerHTML = ruby(c.sentence_script || "(no example sentence)");
   $("tHint").disabled = false;
 }
 $("tPlay").onclick = ()=>{ const c=T.deck[T.i]; playClip(c.word_audio_path, c.word_speak, false); };
@@ -810,18 +820,18 @@ async function finishTest(){
   $("tStats").innerHTML = Object.keys(n).map(k=>`<div class="stat" style="background:${TCOLOR[k]}"><b>${n[k]}</b><span>${TLABEL[k]}</span></div>`).join("");
   const list = k => res.filter(r=>r.result===k).map(r=>`<span class="w">${ruby(r.card.word_script)}</span>`).join("") || '<span class="sub">—</span>';
   $("tLists").innerHTML = `
-    <div class="sec-title">✅ わかった（シートの チェックの こうほ）</div><div class="wlist">${list("ok")}</div>
-    <div class="sec-title">💡 ヒントで わかった</div><div class="wlist">${list("hint")}</div>
-    <div class="sec-title">❌ わからなかった（らいしゅうも れんしゅう）</div><div class="wlist">${list("no")}</div>`;
+    <div class="sec-title">✅ Got it (candidates to tick in the sheet)</div><div class="wlist">${list("ok")}</div>
+    <div class="sec-title">💡 Got it with a hint</div><div class="wlist">${list("hint")}</div>
+    <div class="sec-title">❌ Didn't know (keep practicing)</div><div class="wlist">${list("no")}</div>`;
   if(!res.length){ $("tSaveMsg").textContent = ""; return; }
-  if(!sb){ $("tSaveMsg").textContent = "ほぞん できません。"; $("tSaveMsg").className="msg err"; return; }
-  $("tSaveMsg").textContent = "ほぞん ちゅう…"; $("tSaveMsg").className = "msg";
+  if(!sb){ $("tSaveMsg").textContent = "Can't save."; $("tSaveMsg").className="msg err"; return; }
+  $("tSaveMsg").textContent = "Saving…"; $("tSaveMsg").className = "msg";
   try{
     const rows = res.map(r=>({test_id:T.id, card_id:(/^[0-9a-f-]{36}$/.test(r.card.id)?r.card.id:null), word:r.card.word_speak, meaning:r.card.meaning||"", result:r.result}));
     const { error } = await sb.from("flo_vocab_tests").insert(rows);
     if(error) throw error;
-    $("tSaveMsg").textContent = "けっかを ほぞん しました ✓"; $("tSaveMsg").className = "msg ok";
-  }catch(e){ $("tSaveMsg").textContent = "ほぞん できませんでした: " + (e.message||e); $("tSaveMsg").className = "msg err"; }
+    $("tSaveMsg").textContent = "Results saved ✓"; $("tSaveMsg").className = "msg ok";
+  }catch(e){ $("tSaveMsg").textContent = "Couldn't save: " + (e.message||e); $("tSaveMsg").className = "msg err"; }
 }
 $("tAgain").onclick = ()=>{ openTestStart(); };
 $("tBack").onclick = ()=>{ openTestStart(); };
