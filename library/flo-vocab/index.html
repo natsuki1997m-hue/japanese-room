@@ -129,8 +129,7 @@
 
       <div class="box hint hidden" id="hintBox">
         <div class="tag">ヒント</div>
-        <div class="script" id="hintScript"></div>
-        <div class="actions"><button class="btn small" id="hintListen">🔊 ぶんを きく</button></div>
+        <button class="listen" id="hintListen" style="width:100%">🔊 ヒントを きく<small class="en">Listen to the hint</small></button>
       </div>
 
       <div class="box answer hidden" id="answerBox">
@@ -145,7 +144,7 @@
         <div class="rates">
           <button class="rate r-ok" data-r="ok">わかった！<small>I knew it</small></button>
           <button class="rate r-slow" data-r="slow">わかったけど<br>じかんが かかった<small>I knew it, but it took time</small></button>
-          <button class="rate r-hint" data-r="hint">ヒントを みて<br>わかった<small>The hint helped me</small></button>
+          <button class="rate r-hint" data-r="hint">ヒントを きいて<br>わかった<small>The hint helped me</small></button>
           <button class="rate r-no" data-r="no">わからなかった<small>I didn't know</small></button>
         </div>
       </div>
@@ -308,9 +307,6 @@ function showCard(){
   $("answerBox").classList.add("hidden");
   $("rateWrap").classList.add("hidden");
   $("hintBtn").disabled = false; $("checkBtn").disabled = false;
-  const hs = c.sentence_script || c.word_script;
-  $("hintScript").innerHTML = ruby(hs);
-  $("hintListen").classList.toggle("hidden", !(c.sentence_audio_path || c.sentence_speak));
   document.querySelectorAll(".rate").forEach(b=>b.classList.remove("suggest"));
   $("cardView").classList.remove("hidden");
   $("doneView").classList.add("hidden");
@@ -319,9 +315,14 @@ function startTimer(){ if(startedAt===null) startedAt = Date.now(); }
 
 $("listenBtn").onclick = ()=>{ if(!cards.length) return; startTimer(); listens++; const c=cur_(); playClip(c.word_audio_path, c.word_speak, false); };
 $("slowBtn").onclick   = ()=>{ if(!cards.length) return; startTimer(); listens++; const c=cur_(); playClip(c.word_audio_path, c.word_speak, true); };
-$("hintListen").onclick = ()=>{ const c=cur_(); playClip(c.sentence_audio_path, c.sentence_speak, false); };
+function playHint(){
+  const c = cur_();
+  if(c.sentence_audio_path || c.sentence_speak) playClip(c.sentence_audio_path, c.sentence_speak, false);
+  else playClip(c.word_audio_path, c.word_speak, true);
+}
+$("hintListen").onclick = playHint;
 $("ans").addEventListener("input", startTimer);
-$("hintBtn").onclick = ()=>{ startTimer(); hintUsed = true; $("hintBox").classList.remove("hidden"); };
+$("hintBtn").onclick = ()=>{ startTimer(); hintUsed = true; $("hintBox").classList.remove("hidden"); playHint(); };
 $("checkBtn").onclick = ()=>{
   const c = cur_();
   startTimer();
