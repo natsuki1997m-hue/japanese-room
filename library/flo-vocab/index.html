@@ -69,6 +69,17 @@
   td ruby{font-size:20px;font-weight:600}
   .sub{font-size:12px;color:var(--soft)}
   .hidden{display:none!important}
+  .wrap{padding-bottom:110px}
+  .bottom{position:fixed;left:0;right:0;bottom:0;z-index:10;background:#fff;border-top:1px solid var(--line);
+    display:flex;justify-content:space-around;padding:6px 8px calc(6px + env(safe-area-inset-bottom))}
+  .nb{flex:1;border:0;background:none;font-size:13px;color:var(--soft);padding:6px 4px;display:flex;flex-direction:column;align-items:center;gap:2px;font-family:inherit}
+  .nb .ic{font-size:20px}
+  .nb.on{color:var(--ink);font-weight:700}
+  .nb.small{font-size:11px;opacity:.75}
+  .pin{position:fixed;inset:0;z-index:20;background:rgba(59,47,42,.45);display:flex;align-items:center;justify-content:center;padding:20px}
+  .pinCard,.pinCard *{box-sizing:border-box}
+  .pin .pinCard{background:var(--card)}
+  .pinCard{background:var(--card);border-radius:20px;padding:24px;width:100%;max-width:320px}
   .done{text-align:center;padding:10px 0}
   .done h2{margin:0 0 6px}
   .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:16px 0}
@@ -102,11 +113,6 @@
 <div class="wrap">
   <header>
     <h1>たんごカード<small>Vocabulary Cards</small></h1>
-    <div class="tabs">
-      <button class="tab on" id="tabPractice">れんしゅう</button>
-      <button class="tab" id="tabRecord">きろく</button>
-      <button class="tab" id="tabRec">ろくおん</button>
-    </div>
   </header>
 
   <!-- PRACTICE -->
@@ -214,6 +220,25 @@
       <div class="rows" id="cardList"></div>
     </div>
   </section>
+</div>
+
+<nav class="bottom">
+  <button class="nb on" id="tabPractice"><span class="ic">✏️</span>practice</button>
+  <button class="nb" id="tabRecord"><span class="ic">📊</span>history</button>
+  <button class="nb small" id="tabRec"><span class="ic">🔒</span>teacher please</button>
+</nav>
+
+<div class="pin hidden" id="pinBox">
+  <div class="pinCard">
+    <div class="h2">🔒 Teacher page</div>
+    <div class="sub" style="margin-bottom:10px">Enter the PIN</div>
+    <input type="password" inputmode="numeric" autocomplete="off" maxlength="4" id="pinIn" placeholder="••••">
+    <div class="msg err" id="pinMsg"></div>
+    <div class="actions">
+      <button class="btn primary" id="pinOk">OK</button>
+      <button class="btn" id="pinCancel">Cancel</button>
+    </div>
+  </div>
 </div>
 
 <script>
@@ -620,7 +645,31 @@ $("cardList").addEventListener("click", async e=>{
 });
 
 /* ---------- Tabs ---------- */
+const TEACHER_PIN = "0728";
+let teacherOK = false;
+try{ teacherOK = sessionStorage.getItem("flo_teacher") === "1"; }catch(e){}
+function openPin(){
+  $("pinIn").value = ""; $("pinMsg").textContent = "";
+  $("pinBox").classList.remove("hidden");
+  setTimeout(()=>$("pinIn").focus(), 50);
+}
+function closePin(){ $("pinBox").classList.add("hidden"); }
+function submitPin(){
+  if($("pinIn").value === TEACHER_PIN){
+    teacherOK = true;
+    try{ sessionStorage.setItem("flo_teacher","1"); }catch(e){}
+    closePin(); showTab("rec");
+  }else{
+    $("pinMsg").textContent = "Wrong PIN"; $("pinIn").value = ""; $("pinIn").focus();
+  }
+}
+$("pinOk").onclick = submitPin;
+$("pinCancel").onclick = closePin;
+$("pinIn").addEventListener("keydown", e=>{ if(e.key==="Enter") submitPin(); });
+$("pinBox").addEventListener("click", e=>{ if(e.target.id==="pinBox") closePin(); });
+
 function showTab(t){
+  if(t==="rec" && !teacherOK){ openPin(); return; }
   stopAll();
   $("practice").classList.toggle("hidden", t!=="practice");
   $("record").classList.toggle("hidden", t!=="record");
