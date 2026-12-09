@@ -143,6 +143,12 @@ footer{margin-top:30px;font-size:11px;color:var(--muted);text-align:center}
 .tb-in.ok{border-color:#2e9e5b;background:#e3f7e9}.tb-in.bad{border-color:#d9534f;background:#fde8e6;animation:tbshake .35s}
 .tb-ans{min-height:30px;margin-top:12px;font-size:20px;font-weight:700;color:var(--ink)}
 @keyframes tbshake{0%,100%{transform:translateX(0)}25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+.tb-card{position:relative;overflow:hidden}
+.tb-flower{display:inline-block;font-size:34px;vertical-align:middle;animation:tbbloom .7s cubic-bezier(.2,1.6,.4,1) both}
+@keyframes tbbloom{0%{transform:scale(0) rotate(-90deg);opacity:0}100%{transform:scale(1) rotate(0);opacity:1}}
+.tb-p{position:absolute;font-size:26px;opacity:0;animation:tbpop 1s ease-out forwards;pointer-events:none}
+.p1{left:8%;top:30%}.p2{right:8%;top:24%;animation-delay:.08s}.p3{left:16%;bottom:18%;animation-delay:.16s}.p4{right:14%;bottom:22%;animation-delay:.24s}
+@keyframes tbpop{0%{transform:scale(0) rotate(-60deg);opacity:0}40%{transform:scale(1.5) rotate(10deg);opacity:1}100%{transform:scale(1) translateY(-14px) rotate(0);opacity:.0}}
 </style>
 </head>
 <body>
@@ -343,7 +349,7 @@ function renderHome(){
    {k:'type',ic:'kb',t:'Type & Bloom',d:typeUnits().length>0?'See the letter, type the romaji.':'Pick some letters first.',on:typeUnits().length>0},
    {k:'puzzle',ic:'puz',t:'Word Puzzle',d:wp>=2?'Build the word for the picture.':'Pick more letters to unlock words.',on:wp>=2},
    {k:'memory',ic:'card',t:'Memory Match',d:memUnits(p).length>=3?'Match letters with pictures.':'Pick more letters to unlock.',on:memUnits(p).length>=3},
-   {k:'test',ic:'note',t:'Mini Test',d:testPool().length>0?'One letter at a time. See what has bloomed!':'Pick some letters first.',on:testPool().length>0,wide:true},
+   {k:'test',ic:'note',t:'Mini Test',d:testPool().length>0?'Type the reading. Letters from all your practice.':'Practice some letters first.',on:testPool().length>0,wide:true},
    {k:'garden',ic:'flw',t:'My Garden',d:'See how your letters are growing.',on:true,wide:true}];
   $('menu').innerHTML=M.map(m=>`<button class="mode m-${m.k} ${m.wide?'wide':''}" data-mode="${m.k}" ${m.on?'':'disabled'}><div class="ic">${ICO[m.ic]}</div><div><b>${m.t}</b><span class="d">${m.d}</span></div></button>`).join('');
 }
@@ -647,23 +653,8 @@ add(['りゃ','りゅ','りょ'],['rya','ryu','ryo']);add(['ぎゃ','ぎゅ','�
 add(['じゃ','じゅ','じょ'],['ja jya zya','ju jyu zyu','jo jyo zyo']);add(['びゃ','びゅ','びょ'],['bya','byu','byo']);
 add(['ぴゃ','ぴゅ','ぴょ'],['pya','pyu','pyo']);return m})();
 const typeUnits=()=>poolUnits().filter(u=>RJ[_h(u)]);
-function startType(){
-  const pool=typeUnits();gameScreen('Type & Bloom',10);G.qs=weightedSample(pool,Math.min(10,Math.max(pool.length,10))).slice(0,10);G.total=G.qs.length;typeQ()}
-function typeQ(){
-  if(G.i>=G.total){finish('Type & Bloom','',`${G.score} / ${G.total}`,G.score>=G.total*.8?'Your typing fingers are blooming! 🌸':'Nice try! Each round helps the sounds stick.');return}
-  const u=G.qs[G.i],acc=RJ[_h(u)],mx=Math.max(...acc.map(x=>x.length));G.locked=false;
-  $('gBody').innerHTML=`<div class="center" style="margin-top:14px"><p class="sub">Type the romaji for this letter, then press Enter.</p></div><div class="tb-card"><div class="tb-kana kana">${u}</div><div style="margin-top:14px"><input class="tb-in" id="tbIn" type="text" inputmode="latin" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" maxlength="5" aria-label="romaji"></div><div class="tb-ans" id="tbAns"></div></div><div class="center"><button class="btn pink" id="tbGo">OK</button></div>`;
-  const inp=$('tbIn');inp.focus();
-  const done=(typed)=>{if(G.locked)return;typed=typed.trim().toLowerCase();if(!typed)return;G.locked=true;const ok=acc.includes(typed);let given=null;
-    if(!ok){const hit=ALL.find(x=>RJ[_h(x)]&&RJ[_h(x)].includes(typed));given=hit||('x:'+typed)}
-    rec('type',u,ok,given);inp.disabled=true;inp.classList.add(ok?'ok':'bad');
-    $('tbAns').innerHTML=ok?'✓ '+acc[0]:`${acc[0]}`;if(ok)G.score++;speak(u);G.i++;gProg();setTimeout(typeQ,ok?900:1600)};
-  inp.oninput=()=>{const v=inp.value.trim().toLowerCase();if(acc.includes(v)&&!acc.some(a=>a!==v&&a.startsWith(v)))done(v);else if(v.length>=mx)done(v)};
-  inp.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();done(inp.value)}};
-  $('tbGo').onclick=()=>done(inp.value)}
-
-/* mini test */
-const testPool=()=>typeof soundUnits==='function'?soundUnits():poolUnits();
+const seenUnits=()=>ROWS.flatMap(r=>r.u).filter(u=>S.stats[u]&&S.stats[u].n>0&&RJ[_h(u)]);
+const testPool=()=>{const s=seenUnits();return s.length?s:typeUnits()};
 function testPick(pool){
   const n=pool.length<=10?pool.length:10,lv=u=>mastery(S.stats[u]);
   const g={a:shuf(pool.filter(u=>lv(u)<=1)),b:shuf(pool.filter(u=>lv(u)===2)),c:shuf(pool.filter(u=>lv(u)>=3))};
@@ -671,20 +662,35 @@ function testPick(pool){
   ['a','b','c'].forEach(k=>out.push(...g[k].splice(0,q[k])));
   ['a','b','c'].forEach(k=>{while(out.length<n&&g[k].length)out.push(g[k].shift())});
   return shuf(out)}
+function startType(){
+  const pool=typeUnits();gameScreen('Type & Bloom',10);G.mode='type';G.res=[];G.qs=weightedSample(pool,Math.min(10,Math.max(pool.length,10))).slice(0,10);G.total=G.qs.length;typeQ()}
 function startTest(list){
-  const pool=testPool();const qs=Array.isArray(list)?shuf(list):testPick(pool);
-  gameScreen('Mini Test',qs.length);G.qs=qs;G.total=qs.length;G.res=[];testQ()}
-function testQ(){
-  if(G.i>=G.total){const bad=G.res.filter(r=>!r.ok);
-    finish('Mini Test','',`${G.score} / ${G.total}`,G.score>=G.total*.8?'Wonderful! Your letters are blooming 🌸':'Great job finding the letters to practice next!');
-    const ch=a=>a.map(r=>`<span class="kana sc1">${r.u}</span>`).join('');
-    $('rMsg').innerHTML=$('rMsg').textContent+(G.res.some(r=>r.ok)?`<div style="margin-top:14px"><b>✓ Got it</b><div class="chips" style="justify-content:center;margin-top:6px">${ch(G.res.filter(r=>r.ok))}</div></div>`:'')+(bad.length?`<div style="margin-top:14px"><b>Let's practice</b><div class="chips" style="justify-content:center;margin-top:6px">${bad.map(r=>`<span class="kana sc1" style="background:#ffe3d3">${r.u}${r.given&&r.given.length<=2&&!r.given.startsWith('x:')?` <small style="font-size:13px">← ${r.given}</small>`:''}</span>`).join('')}</div></div>`:'');
-    if(bad.length){$('rAgain').textContent='Try the missed letters again';$('rAgain').onclick=()=>startTest(bad.map(r=>r.u))}
-    return}
-  const u=G.qs[G.i];const pool=testPool();const opts=shuf([u,...distractors(u,pool.length>=4?pool:ALL,3)]);G.locked=false;
-  $('gBody').innerHTML=`<div class="center" style="margin-top:14px"><p class="sub">Listen and choose the letter.</p><button class="btn pink" id="gPlay" style="padding:16px 30px">${SPK.replace('#1d2a44','#fff').replace('width="22" height="22"','width="36" height="36"')}</button></div><div class="choices">${opts.map(c=>`<button class="btn choice kana" data-c="${c}">${c}</button>`).join('')}</div>`;
-  $('gPlay').onclick=()=>speak(u);setTimeout(()=>speak(u),250);
-  $('gBody').querySelectorAll('.choice').forEach(b=>b.onclick=()=>{if(G.locked)return;G.locked=true;const ok=b.dataset.c===u;const given=ok?null:b.dataset.c;rec('test',u,ok,given);G.res.push({u,ok,given});if(ok)G.score++;G.i++;gProg();setTimeout(testQ,350)})}
+  const qs=Array.isArray(list)?shuf(list):testPick(testPool());
+  gameScreen('Mini Test',qs.length);G.mode='test';G.res=[];G.qs=qs;G.total=qs.length;typeQ()}
+function testDone(){
+  const bad=G.res.filter(r=>!r.ok);
+  finish('Mini Test','',`${G.score} / ${G.total}`,G.score>=G.total*.8?'Wonderful! Your letters are blooming 🌸':'Great job finding the letters to practice next!');
+  const ch=a=>a.map(r=>`<span class="kana sc1">${r.u}</span>`).join('');
+  $('rMsg').innerHTML=$('rMsg').textContent+(G.res.some(r=>r.ok)?`<div style="margin-top:14px"><b>✓ Got it</b><div class="chips" style="justify-content:center;margin-top:6px">${ch(G.res.filter(r=>r.ok))}</div></div>`:'')+(bad.length?`<div style="margin-top:14px"><b>Let's practice</b><div class="chips" style="justify-content:center;margin-top:6px">${bad.map(r=>`<span class="kana sc1" style="background:#ffe3d3">${r.u}${r.given&&r.given.length<=2&&!r.given.startsWith('x:')?` <small style="font-size:13px">← ${r.given}</small>`:''}</span>`).join('')}</div></div>`:'');
+  if(bad.length){$('rAgain').textContent='Try the missed letters again';$('rAgain').onclick=()=>startTest(bad.map(r=>r.u))}}
+function typeQ(){
+  const test=G.mode==='test';
+  if(G.i>=G.total){if(test){testDone();return}
+    finish('Type & Bloom','',`${G.score} / ${G.total}`,G.score>=G.total*.8?'Your typing fingers are blooming! 🌸':'Nice try! Each round helps the sounds stick.');return}
+  const u=G.qs[G.i],acc=RJ[_h(u)],mx=Math.max(...acc.map(x=>x.length));G.locked=false;
+  $('gBody').innerHTML=`<div class="center" style="margin-top:14px"><p class="sub">Type the romaji for this letter, then press Enter.</p></div><div class="tb-card"><div class="tb-kana kana">${u}</div><div style="margin-top:14px"><input class="tb-in" id="tbIn" type="text" inputmode="latin" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" maxlength="5" aria-label="romaji"></div><div class="tb-ans" id="tbAns"></div></div><div class="center"><button class="btn pink" id="tbGo">OK</button></div>`;
+  const inp=$('tbIn');inp.focus();
+  const done=(typed)=>{if(G.locked)return;typed=typed.trim().toLowerCase();if(!typed)return;G.locked=true;const ok=acc.includes(typed);let given=null;
+    if(!ok){const hit=ALL.find(x=>RJ[_h(x)]&&RJ[_h(x)].includes(typed));given=hit||('x:'+typed)}
+    rec(G.mode,u,ok,given);G.res.push({u,ok,given});inp.disabled=true;if(ok)G.score++;G.i++;gProg();
+    if(test){setTimeout(typeQ,350);return}
+    inp.classList.add(ok?'ok':'bad');
+    $('tbAns').innerHTML=ok?`<span class="tb-flower">🌸</span> ${acc[0]}`:`${acc[0]}`;
+    if(ok){const c=document.querySelector('.tb-card');c.insertAdjacentHTML('beforeend','<span class="tb-p p1">🌸</span><span class="tb-p p2">🌼</span><span class="tb-p p3">🌸</span><span class="tb-p p4">🌷</span>')}
+    speak(u);setTimeout(typeQ,ok?1100:1600)};
+  inp.oninput=()=>{const v=inp.value.trim().toLowerCase();if(acc.includes(v)&&!acc.some(a=>a!==v&&a.startsWith(v)))done(v);else if(v.length>=mx)done(v)};
+  inp.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();done(inp.value)}};
+  $('tbGo').onclick=()=>done(inp.value)}
 
 /* garden */
 function gardenHTML(stats,sel){
