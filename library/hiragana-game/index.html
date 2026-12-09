@@ -46,7 +46,9 @@ h2 .n{display:inline-grid;place-items:center;width:32px;height:32px;border-radiu
 .row{border-radius:20px 8px 20px 8px;background:#fff;padding:9px 2px 7px;text-align:center;cursor:pointer;font-size:22px;line-height:1.1;transition:transform .08s}
 .row:nth-child(3n+2){border-radius:8px 20px 8px 20px}
 .row:active{transform:scale(.95)}
-.row.on{background:var(--tomato);color:#fff}
+.row.on{background:var(--tomato);color:#fff}.row.part{background:#ffe3d3}
+.chars{display:grid;grid-template-columns:repeat(auto-fill,minmax(46px,1fr));gap:6px;margin-top:8px}
+.ch{font-family:inherit;font-size:22px;font-weight:700;border:none;border-radius:14px 6px 14px 6px;background:#fff;color:var(--ink);padding:8px 0;cursor:pointer}.ch:active{transform:scale(.94)}.ch.on{background:var(--tomato);color:#fff}
 .row small{display:block;font-size:10.5px;font-weight:500;opacity:.65;font-family:inherit}
 .rowgroup{margin:4px 0 12px}
 .rowgroup h3{font-size:13px;margin:14px 0 8px;color:var(--muted);font-weight:700}
@@ -285,8 +287,11 @@ function speak(t){if(VOICE[t]){try{if(curAu)curAu.pause();if(window.speechSynthe
 
 /* ───────── state & supabase ───────── */
 const supa=supabase.createClient('https://ozxlahysxpvxtzznzdoj.supabase.co','sb_publishable_wWMYDN0zawBXuAGi8AQyeg_9M-QQySW');
-const S={student:null,stats:{},miss:{},sel:new Set(ls.get('hira.rows',['a'])),level:ls.get('hira.level',1),queue:[],last:null};
-const poolUnits=()=>ROWS.filter(r=>S.sel.has(r.id)).flatMap(r=>r.u);
+const S={student:null,stats:{},miss:{},sel:new Set(),u:new Set(),level:ls.get('hira.level',1),queue:[],last:null};
+(()=>{let c=ls.get('hira.chars',null);if(!Array.isArray(c))c=ROWS.filter(r=>ls.get('hira.rows',['a']).includes(r.id)).flatMap(r=>r.u);c.forEach(u=>S.u.add(u))})();
+const syncSel=()=>{S.sel.clear();ROWS.forEach(r=>{if(r.u.every(u=>S.u.has(u)))S.sel.add(r.id)});ls.set('hira.chars',[...S.u]);ls.set('hira.rows',[...S.sel])};
+syncSel();
+const poolUnits=()=>ROWS.flatMap(r=>r.u.filter(u=>S.u.has(u)));
 const isUnit=u=>ALL.includes(u);
 function addStat(ch,ok,given){if(!isUnit(ch))return;if(!ok&&given){const m=S.miss[ch]||(S.miss[ch]={});m[given]=(m[given]||0)+1}const s=S.stats[ch]||(S.stats[ch]={n:0,c:0,recent:[]});s.n++;if(ok)s.c++;s.recent.push(ok?1:0);if(s.recent.length>8)s.recent.shift()}
 function mastery(st){if(!st||!st.n)return 0;const a=st.recent.reduce((x,y)=>x+y,0)/st.recent.length;if(st.n<3||a<.6)return 1;if(a<.85||st.n<5)return 2;return 3}
@@ -326,8 +331,9 @@ function renderHome(){
   $('setChips').innerHTML=SETS.map(s=>{const rs=ROWS.filter(r=>r.set===s.id);const all=rs.every(r=>S.sel.has(r.id));
     return `<button class="chip ${all?'on':''}" data-set="${s.id}"><span class="kana" style="font-size:16px">${s.jp}</span><small>${s.en}</small></button>`}).join('')+`<button class="chip" data-clear="1"><span style="font-size:14px">Clear</span><small>start over</small></button>`;
   $('rowsBox').innerHTML=SETS.map(s=>`<div class="rowgroup"><h3>${s.jp} · ${s.en.replace(/ \(.*/,'')}</h3><div class="rows">`+
-    ROWS.filter(r=>r.set===s.id).map(r=>{const lv=Math.min(...r.u.map(u=>mastery(S.stats[u])));return `<div class="row ${S.sel.has(r.id)?'on':''}" data-row="${r.id}"><span class="kana">${r.l}</span><small>${r.u.length>3?r.u[0]+'〜'+r.u[4]:r.u.join('')}</small></div>`}).join('')+`</div></div>`).join('');
-  const p=poolUnits();$('poolInfo').textContent=p.length?`${p.length} letters selected.`:'Tap a group or some rows to begin.';
+    ROWS.filter(r=>r.set===s.id).map(r=>{const k=r.u.filter(u=>S.u.has(u)).length;return `<div class="row ${S.sel.has(r.id)?'on':k?'part':''}" data-row="${r.id}"><span class="kana">${r.l}</span><small>${r.u.length>3?r.u[0]+'〜'+r.u[4]:r.u.join('')}</small></div>`}).join('')+`</div><div class="chars">`+
+    ROWS.filter(r=>r.set===s.id).flatMap(r=>r.u).map(u=>`<button class="ch kana ${S.u.has(u)?'on':''}" data-u="${u}">${u}</button>`).join('')+`</div></div>`).join('');
+  const p=poolUnits();$('poolInfo').textContent=p.length?`${p.length} letters selected.`:'Tap a group, a row, or single letters to begin.';
   const wp=wordsFor(p).length;
   const M=[
    {k:'write',ic:'pen',t:'Write it',d:'Trace, then fade, then from memory.',on:p.length>0,wide:true},
@@ -341,9 +347,10 @@ function renderHome(){
   $('menu').innerHTML=M.map(m=>`<button class="mode m-${m.k} ${m.wide?'wide':''}" data-mode="${m.k}" ${m.on?'':'disabled'}><div class="ic">${ICO[m.ic]}</div><div><b>${m.t}</b><span class="d">${m.d}</span></div></button>`).join('');
 }
 $('setChips').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;
-  if(b.dataset.clear){S.sel.clear()}else{const rs=ROWS.filter(r=>r.set===b.dataset.set);const all=rs.every(r=>S.sel.has(r.id));rs.forEach(r=>all?S.sel.delete(r.id):S.sel.add(r.id))}
-  ls.set('hira.rows',[...S.sel]);renderHome()});
-$('rowsBox').addEventListener('click',e=>{const r=e.target.closest('.row');if(!r)return;const id=r.dataset.row;S.sel.has(id)?S.sel.delete(id):S.sel.add(id);ls.set('hira.rows',[...S.sel]);renderHome()});
+  if(b.dataset.clear){S.u.clear()}else{const us=ROWS.filter(r=>r.set===b.dataset.set).flatMap(r=>r.u);const all=us.every(u=>S.u.has(u));us.forEach(u=>all?S.u.delete(u):S.u.add(u))}
+  syncSel();renderHome()});
+$('rowsBox').addEventListener('click',e=>{const c=e.target.closest('.ch');if(c){const u=c.dataset.u;S.u.has(u)?S.u.delete(u):S.u.add(u);syncSel();renderHome();return}
+  const r=e.target.closest('.row');if(!r)return;const row=ROWS.find(x=>x.id===r.dataset.row);const all=row.u.every(u=>S.u.has(u));row.u.forEach(u=>all?S.u.delete(u):S.u.add(u));syncSel();renderHome()});
 $('menu').addEventListener('click',e=>{const m=e.target.closest('.mode');if(!m||m.disabled)return;startMode(m.dataset.mode)});
 document.addEventListener('click',e=>{if(e.target.closest('[data-home]'))goHome();if(e.target.closest('[data-home2]')){S.student=null;show('s-login')}});
 function startMode(k){S.last=k;({write:startWrite,sound:startSound,catch:startCatch,dict:startDict,type:startType,puzzle:startPuzzle,memory:startMemory,garden:showGarden})[k]()}
