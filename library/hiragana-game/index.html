@@ -135,7 +135,7 @@ input[type=text]:focus{outline:3px solid var(--mustard)}
 .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:8px 16px;border-radius:99px;font-size:13px;font-weight:700;opacity:0;pointer-events:none;transition:opacity .25s;z-index:20}
 .toast.on{opacity:1}
 footer{margin-top:30px;font-size:11px;color:var(--muted);text-align:center}
-.m-type{background:#d9f0a3}
+.m-type{background:#d9f0a3}.m-test{background:#ffd1dc}
 .tb-card{background:#fff;border-radius:28px 12px 28px 12px;padding:26px 10px 18px;margin:14px 0;text-align:center}
 .tb-kana{font-size:88px;line-height:1.1;font-weight:700}
 .tb-in{font-family:inherit;font-weight:700;font-size:28px;text-align:center;width:min(240px,80%);padding:12px 14px;border:3px solid var(--ink);border-radius:22px 10px 22px 10px;background:#fff;color:var(--ink);text-transform:lowercase}
@@ -343,6 +343,7 @@ function renderHome(){
    {k:'type',ic:'kb',t:'Type & Bloom',d:typeUnits().length>0?'See the letter, type the romaji.':'Pick some letters first.',on:typeUnits().length>0},
    {k:'puzzle',ic:'puz',t:'Word Puzzle',d:wp>=2?'Build the word for the picture.':'Pick more letters to unlock words.',on:wp>=2},
    {k:'memory',ic:'card',t:'Memory Match',d:memUnits(p).length>=3?'Match letters with pictures.':'Pick more letters to unlock.',on:memUnits(p).length>=3},
+   {k:'test',ic:'note',t:'Mini Test',d:testPool().length>0?'One letter at a time. See what has bloomed!':'Pick some letters first.',on:testPool().length>0,wide:true},
    {k:'garden',ic:'flw',t:'My Garden',d:'See how your letters are growing.',on:true,wide:true}];
   $('menu').innerHTML=M.map(m=>`<button class="mode m-${m.k} ${m.wide?'wide':''}" data-mode="${m.k}" ${m.on?'':'disabled'}><div class="ic">${ICO[m.ic]}</div><div><b>${m.t}</b><span class="d">${m.d}</span></div></button>`).join('');
 }
@@ -353,7 +354,7 @@ $('rowsBox').addEventListener('click',e=>{const c=e.target.closest('.ch');if(c){
   const r=e.target.closest('.row');if(!r)return;const row=ROWS.find(x=>x.id===r.dataset.row);const all=row.u.every(u=>S.u.has(u));row.u.forEach(u=>all?S.u.delete(u):S.u.add(u));syncSel();renderHome()});
 $('menu').addEventListener('click',e=>{const m=e.target.closest('.mode');if(!m||m.disabled)return;startMode(m.dataset.mode)});
 document.addEventListener('click',e=>{if(e.target.closest('[data-home]'))goHome();if(e.target.closest('[data-home2]')){S.student=null;show('s-login')}});
-function startMode(k){S.last=k;({write:startWrite,sound:startSound,catch:startCatch,dict:startDict,type:startType,puzzle:startPuzzle,memory:startMemory,garden:showGarden})[k]()}
+function startMode(k){S.last=k;({write:startWrite,sound:startSound,catch:startCatch,dict:startDict,type:startType,test:startTest,puzzle:startPuzzle,memory:startMemory,garden:showGarden})[k]()}
 
 /* weighted pick (weaker letters appear a bit more) */
 function weightedSample(pool,n){
@@ -523,7 +524,7 @@ let G=null;
 function gameScreen(title,total){show('s-game');$('gInfo').textContent=title;$('gProg').style.width='0';$('gBody').innerHTML='';G={total,i:0,score:0}}
 function gProg(){$('gProg').style.width=(G.i/G.total*100)+'%'}
 function finish(title,label,score,msg){
-  $('rTitle').textContent=title;$('rScore').textContent=score;$('rMsg').textContent=msg;
+  $('rTitle').textContent=title;$('rAgain').textContent='Play again';$('rScore').textContent=score;$('rMsg').textContent=msg;
   const mm=/(\d+)\s*\/\s*(\d+)/.exec(score),ra=mm?(+mm[1])/(+mm[2]||1):1;$('m-result').innerHTML=mascot(ra>=.9?'cheer':ra>=.7?'happy':ra>=.4?'wink':'calm');show('s-result');$('rAgain').onclick=()=>startMode(S.last)}
 $('rGarden').onclick=()=>showGarden();
 
@@ -661,6 +662,30 @@ function typeQ(){
   inp.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();done(inp.value)}};
   $('tbGo').onclick=()=>done(inp.value)}
 
+/* mini test */
+const testPool=()=>typeof soundUnits==='function'?soundUnits():poolUnits();
+function testPick(pool){
+  const n=pool.length<=10?pool.length:10,lv=u=>mastery(S.stats[u]);
+  const g={a:shuf(pool.filter(u=>lv(u)<=1)),b:shuf(pool.filter(u=>lv(u)===2)),c:shuf(pool.filter(u=>lv(u)>=3))};
+  const q={a:Math.round(n*.6),b:Math.round(n*.3)};q.c=n-q.a-q.b;const out=[];
+  ['a','b','c'].forEach(k=>out.push(...g[k].splice(0,q[k])));
+  ['a','b','c'].forEach(k=>{while(out.length<n&&g[k].length)out.push(g[k].shift())});
+  return shuf(out)}
+function startTest(list){
+  const pool=testPool();const qs=Array.isArray(list)?shuf(list):testPick(pool);
+  gameScreen('Mini Test',qs.length);G.qs=qs;G.total=qs.length;G.res=[];testQ()}
+function testQ(){
+  if(G.i>=G.total){const bad=G.res.filter(r=>!r.ok);
+    finish('Mini Test','',`${G.score} / ${G.total}`,G.score>=G.total*.8?'Wonderful! Your letters are blooming 🌸':'Great job finding the letters to practice next!');
+    const ch=a=>a.map(r=>`<span class="kana sc1">${r.u}</span>`).join('');
+    $('rMsg').innerHTML=$('rMsg').textContent+(G.res.some(r=>r.ok)?`<div style="margin-top:14px"><b>✓ Got it</b><div class="chips" style="justify-content:center;margin-top:6px">${ch(G.res.filter(r=>r.ok))}</div></div>`:'')+(bad.length?`<div style="margin-top:14px"><b>Let's practice</b><div class="chips" style="justify-content:center;margin-top:6px">${bad.map(r=>`<span class="kana sc1" style="background:#ffe3d3">${r.u}${r.given&&r.given.length<=2&&!r.given.startsWith('x:')?` <small style="font-size:13px">← ${r.given}</small>`:''}</span>`).join('')}</div></div>`:'');
+    if(bad.length){$('rAgain').textContent='Try the missed letters again';$('rAgain').onclick=()=>startTest(bad.map(r=>r.u))}
+    return}
+  const u=G.qs[G.i];const pool=testPool();const opts=shuf([u,...distractors(u,pool.length>=4?pool:ALL,3)]);G.locked=false;
+  $('gBody').innerHTML=`<div class="center" style="margin-top:14px"><p class="sub">Listen and choose the letter.</p><button class="btn pink" id="gPlay" style="padding:16px 30px">${SPK.replace('#1d2a44','#fff').replace('width="22" height="22"','width="36" height="36"')}</button></div><div class="choices">${opts.map(c=>`<button class="btn choice kana" data-c="${c}">${c}</button>`).join('')}</div>`;
+  $('gPlay').onclick=()=>speak(u);setTimeout(()=>speak(u),250);
+  $('gBody').querySelectorAll('.choice').forEach(b=>b.onclick=()=>{if(G.locked)return;G.locked=true;const ok=b.dataset.c===u;const given=ok?null:b.dataset.c;rec('test',u,ok,given);G.res.push({u,ok,given});if(ok)G.score++;G.i++;gProg();setTimeout(testQ,350)})}
+
 /* garden */
 function gardenHTML(stats,sel){
   return SETS.map(s=>`<h2>${s.jp} · ${s.en.replace(/ \(.*/,'')}</h2>`+ROWS.filter(r=>r.set===s.id).map(r=>`<div class="garden" style="margin-bottom:7px">${[0,1,2,3,4].map(k=>{const u=r.u[k];if(!u)return `<div class="gc empty"></div>`;const st=stats[u];const m=mastery(st);return `<div class="gc l${m}" title="${st?st.c+'/'+st.n:''}"><span class="kana">${u}</span><i>${EMO[m]}</i></div>`}).join('')}</div>`).join('')).join('')}
@@ -701,7 +726,7 @@ async function teacherDetail(id,name){
   const tot=rows.length,ok=rows.filter(r=>r.correct).length;
   const days={};rows.forEach(r=>{const d=new Date(r.created_at).toLocaleDateString();const x=days[d]||(days[d]={n:0,c:0});x.n++;if(r.correct)x.c++});
   const modes={};rows.forEach(r=>{const m=r.mode.replace(/\d$/,m=>'');const x=modes[m]||(modes[m]={n:0,c:0});x.n++;if(r.correct)x.c++});
-  const MN={write1:'Write · trace',write2:'Write · fade',write3:'Write · memory',sound:'Sound Match',catch:'Letter Catch',dict:'Listen & Write',type:'Type & Bloom',puzzle:'Word Puzzle',memory:'Memory Match'};
+  const MN={write1:'Write · trace',write2:'Write · fade',write3:'Write · memory',sound:'Sound Match',catch:'Letter Catch',dict:'Listen & Write',type:'Type & Bloom',test:'Mini Test',puzzle:'Word Puzzle',memory:'Memory Match'};
   const md={};rows.forEach(r=>{const x=md[r.mode]||(md[r.mode]={n:0,c:0});x.n++;if(r.correct)x.c++});
   const attention=Object.entries(st).filter(([u,s])=>s.n>=2&&(s.c/s.n<.7||s.recent.slice(-2).every(v=>v===0))).sort((a,b)=>a[1].c/a[1].n-b[1].c/b[1].n).slice(0,10);
   const conf={};rows.forEach(r=>{if(r.correct||!r.given||!isUnit(r.ch))return;const g=r.given.startsWith('w:confused>')?r.given.slice(11):(r.given.startsWith('w:')?null:r.given);if(g&&isUnit(g)){const k=r.ch+'→'+g;conf[k]=(conf[k]||0)+1}});
