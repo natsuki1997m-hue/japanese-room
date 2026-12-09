@@ -133,6 +133,14 @@ input[type=text]:focus{outline:3px solid var(--mustard)}
 .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:8px 16px;border-radius:99px;font-size:13px;font-weight:700;opacity:0;pointer-events:none;transition:opacity .25s;z-index:20}
 .toast.on{opacity:1}
 footer{margin-top:30px;font-size:11px;color:var(--muted);text-align:center}
+.m-type{background:#d9f0a3}
+.tb-card{background:#fff;border-radius:28px 12px 28px 12px;padding:26px 10px 18px;margin:14px 0;text-align:center}
+.tb-kana{font-size:88px;line-height:1.1;font-weight:700}
+.tb-in{font-family:inherit;font-weight:700;font-size:28px;text-align:center;width:min(240px,80%);padding:12px 14px;border:3px solid var(--ink);border-radius:22px 10px 22px 10px;background:#fff;color:var(--ink);text-transform:lowercase}
+.tb-in:focus{outline:none;border-color:var(--teal)}
+.tb-in.ok{border-color:#2e9e5b;background:#e3f7e9}.tb-in.bad{border-color:#d9534f;background:#fde8e6;animation:tbshake .35s}
+.tb-ans{min-height:30px;margin-top:12px;font-size:20px;font-weight:700;color:var(--ink)}
+@keyframes tbshake{0%,100%{transform:translateX(0)}25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
 </style>
 </head>
 <body>
@@ -261,7 +269,7 @@ const LOOK=['さきち','ぬめ','われね','はほ','るろ','あおぬ','い�
 const $=id=>document.getElementById(id);
 const NS='http://www.w3.org/2000/svg';
 const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
-const CHICK=`<svg viewBox="0 0 100 100" width="100" height="100" role="img" aria-label="chick"><path d="M50 8c4 6 3 11 1 15 5-4 9-5 13-4-2 5-5 8-9 10" fill="#ffc531" stroke="#ffc531" stroke-width="0.1" stroke-linejoin="round"/><ellipse cx="50" cy="58" rx="36" ry="32" fill="#ffc531" stroke="#ffc531" stroke-width="0.1"/><circle cx="31" cy="60" r="5" fill="#ff9a7a"/><circle cx="69" cy="60" r="5" fill="#ff9a7a"/><circle cx="39" cy="50" r="4.2" fill="#1d2a44"/><circle cx="61" cy="50" r="4.2" fill="#1d2a44"/><path d="M44 58h12l-6 8z" fill="#ff6b4a" stroke="#ffc531" stroke-width="0.06" stroke-linejoin="round"/><path d="M82 62c8-2 12 6 6 10" fill="none" stroke="#ffc531" stroke-width="0.1" stroke-linecap="round"/><path d="M40 90v5M60 90v5" stroke="#ff6b4a" stroke-width="5" stroke-linecap="round"/></svg>`;const ICO={pen:`<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="#1d2a44" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l1-5L16 4l4 4L9 19z"/><path d="M14 6l4 4"/></svg>`,spk:`<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="#1d2a44" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16 8c2 2 2 6 0 8"/><path d="M19 5c4 4 4 10 0 14"/></svg>`,leaf:`<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="#1d2a44" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 19C5 9 11 5 20 5c0 9-4 15-13 15z"/><path d="M5 19l8-8"/></svg>`,note:`<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="#1d2a44" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h16"/><path d="M6 16l9-9 3 3-9 9H6z"/></svg>`,puz:`<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="#1d2a44" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4h3v2a2 2 0 104 0V4h4v5h-2a2 2 0 100 4h2v7H4v-5h2a2 2 0 100-4H4V4z"/></svg>`,card:`<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="#1d2a44" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="7" width="10" height="13" rx="2"/><rect x="10" y="4" width="10" height="13" rx="2"/></svg>`,flw:`<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="#1d2a44" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><circle cx="12" cy="5.5" r="2.6"/><circle cx="18.2" cy="10" r="2.6"/><circle cx="15.8" cy="17.4" r="2.6"/><circle cx="8.2" cy="17.4" r="2.6"/><circle cx="5.8" cy="10" r="2.6"/></svg>`};const SPK=`<svg viewBox="0 0 24 24" width="22" height="22" style="vertical-align:-5px" fill="none" stroke="#1d2a44" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16 8c2 2 2 6 0 8"/><path d="M19 5c4 4 4 10 0 14"/></svg>`;
+const CHICK=`<svg viewBox="0 0 100 100" width="100" height="100" role="img" aria-label="chick"><path d="M50 8c4 6 3 11 1 15 5-4 9-5 13-4-2 5-5 8-9 10" fill="#ffc531" stroke="#ffc531" stroke-width="0.1" stroke-linejoin="round"/><ellipse cx="50" cy="58" rx="36" ry="32" fill="#ffc531" stroke="#ffc531" stroke-width="0.1"/><circle cx="31" cy="60" r="5" fill="#ff9a7a"/><circle cx="69" cy="60" r="5" fill="#ff9a7a"/><circle cx="39" cy="50" r="4.2" fill="#1d2a44"/><circle cx="61" cy="50" r="4.2" fill="#1d2a44"/><path d="M44 58h12l-6 8z" fill="#ff6b4a" stroke="#ffc531" stroke-width="0.06" stroke-linejoin="round"/><path d="M82 62c8-2 12 6 6 10" fill="none" stroke="#ffc531" stroke-width="0.1" stroke-linecap="round"/><path d="M40 90v5M60 90v5" stroke="#ff6b4a" stroke-width="5" stroke-linecap="round"/></svg>`;const ICO={kb:`<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="#1d2a44" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="6" width="19" height="12" rx="3"/><path d="M6 10h.01M10 10h.01M14 10h.01M18 10h.01M7 14h10"/></svg>`,pen:`<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="#1d2a44" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l1-5L16 4l4 4L9 19z"/><path d="M14 6l4 4"/></svg>`,spk:`<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="#1d2a44" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16 8c2 2 2 6 0 8"/><path d="M19 5c4 4 4 10 0 14"/></svg>`,leaf:`<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="#1d2a44" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 19C5 9 11 5 20 5c0 9-4 15-13 15z"/><path d="M5 19l8-8"/></svg>`,note:`<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="#1d2a44" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h16"/><path d="M6 16l9-9 3 3-9 9H6z"/></svg>`,puz:`<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="#1d2a44" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4h3v2a2 2 0 104 0V4h4v5h-2a2 2 0 100 4h2v7H4v-5h2a2 2 0 100-4H4V4z"/></svg>`,card:`<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="#1d2a44" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="7" width="10" height="13" rx="2"/><rect x="10" y="4" width="10" height="13" rx="2"/></svg>`,flw:`<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="#1d2a44" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><circle cx="12" cy="5.5" r="2.6"/><circle cx="18.2" cy="10" r="2.6"/><circle cx="15.8" cy="17.4" r="2.6"/><circle cx="8.2" cy="17.4" r="2.6"/><circle cx="5.8" cy="10" r="2.6"/></svg>`};const SPK=`<svg viewBox="0 0 24 24" width="22" height="22" style="vertical-align:-5px" fill="none" stroke="#1d2a44" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16 8c2 2 2 6 0 8"/><path d="M19 5c4 4 4 10 0 14"/></svg>`;
 const mascot=(pose)=>`<span class="mw"><img class="mascot" src="img/${pose}.png" alt="" onerror="this.style.display='none';this.nextElementSibling.style.display='inline-block'"><span style="display:none">${CHICK}</span></span>`;
 let toastT;function toast(t){const e=$('toast');e.textContent=t;e.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>e.classList.remove('on'),2200)}
 const ls={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
@@ -326,6 +334,7 @@ function renderHome(){
    {k:'sound',ic:'spk',t:'Sound Match',d:'Hear it, find the letter.',on:p.length>0},
    {k:'catch',ic:'leaf',t:'Letter Catch',d:'Tap the falling letter you hear.',on:p.length>0},
    {k:'dict',ic:'note',t:'Listen & Write',d:'Hear it, write it.',on:p.length>0},
+   {k:'type',ic:'kb',t:'Type & Bloom',d:typeUnits().length>0?'See the letter, type the romaji.':'Pick some letters first.',on:typeUnits().length>0},
    {k:'puzzle',ic:'puz',t:'Word Puzzle',d:wp>=2?'Build the word for the picture.':'Pick more letters to unlock words.',on:wp>=2},
    {k:'memory',ic:'card',t:'Memory Match',d:memUnits(p).length>=3?'Match letters with pictures.':'Pick more letters to unlock.',on:memUnits(p).length>=3},
    {k:'garden',ic:'flw',t:'My Garden',d:'See how your letters are growing.',on:true,wide:true}];
@@ -337,7 +346,7 @@ $('setChips').addEventListener('click',e=>{const b=e.target.closest('.chip');if(
 $('rowsBox').addEventListener('click',e=>{const r=e.target.closest('.row');if(!r)return;const id=r.dataset.row;S.sel.has(id)?S.sel.delete(id):S.sel.add(id);ls.set('hira.rows',[...S.sel]);renderHome()});
 $('menu').addEventListener('click',e=>{const m=e.target.closest('.mode');if(!m||m.disabled)return;startMode(m.dataset.mode)});
 document.addEventListener('click',e=>{if(e.target.closest('[data-home]'))goHome();if(e.target.closest('[data-home2]')){S.student=null;show('s-login')}});
-function startMode(k){S.last=k;({write:startWrite,sound:startSound,catch:startCatch,dict:startDict,puzzle:startPuzzle,memory:startMemory,garden:showGarden})[k]()}
+function startMode(k){S.last=k;({write:startWrite,sound:startSound,catch:startCatch,dict:startDict,type:startType,puzzle:startPuzzle,memory:startMemory,garden:showGarden})[k]()}
 
 /* weighted pick (weaker letters appear a bit more) */
 function weightedSample(pool,n){
@@ -605,6 +614,46 @@ function startMemory(){
       const ch=(a.t==='k'?a:b).id;rec('memory',ch,ok,ok?null:(a.t==='k'?b:a).id);
       setTimeout(()=>{if(ok){a.done=b.done=true;G.i++;gProg()}a.up=b.up=false;G.open=[];G.lock=false;draw();if(G.i>=G.total)finish('Memory Match','',`${G.total} pairs`,'You found every pair! 🌸')},ok?700:1100)}}}
 
+/* type & bloom */
+const _h=s=>s.replace(/[ァ-ヶ]/g,c=>String.fromCharCode(c.charCodeAt(0)-96));
+const RJ=(()=>{const m={};const add=(ks,rs)=>ks.forEach((k,i)=>m[k]=rs[i].split(' '));
+add(['あ','い','う','え','お'],['a','i','u','e','o']);
+add(['か','き','く','け','こ'],['ka','ki','ku','ke','ko']);
+add(['さ','し','す','せ','そ'],['sa','shi si','su','se','so']);
+add(['た','ち','つ','て','と'],['ta','chi ti','tsu tu','te','to']);
+add(['な','に','ぬ','ね','の'],['na','ni','nu','ne','no']);
+add(['は','ひ','ふ','へ','ほ'],['ha','hi','fu hu','he','ho']);
+add(['ま','み','む','め','も'],['ma','mi','mu','me','mo']);
+add(['や','ゆ','よ'],['ya','yu','yo']);
+add(['ら','り','る','れ','ろ'],['ra','ri','ru','re','ro']);
+add(['わ','を','ん'],['wa','wo o','n nn']);
+add(['が','ぎ','ぐ','げ','ご'],['ga','gi','gu','ge','go']);
+add(['ざ','じ','ず','ぜ','ぞ'],['za','ji zi','zu','ze','zo']);
+add(['だ','ぢ','づ','で','ど'],['da','ji di zi','zu du','de','do']);
+add(['ば','び','ぶ','べ','ぼ'],['ba','bi','bu','be','bo']);
+add(['ぱ','ぴ','ぷ','ぺ','ぽ'],['pa','pi','pu','pe','po']);
+add(['きゃ','きゅ','きょ'],['kya','kyu','kyo']);add(['しゃ','しゅ','しょ'],['sha sya','shu syu','sho syo']);
+add(['ちゃ','ちゅ','ちょ'],['cha tya cya','chu tyu cyu','cho tyo cyo']);add(['にゃ','にゅ','にょ'],['nya','nyu','nyo']);
+add(['ひゃ','ひゅ','ひょ'],['hya','hyu','hyo']);add(['みゃ','みゅ','みょ'],['mya','myu','myo']);
+add(['りゃ','りゅ','りょ'],['rya','ryu','ryo']);add(['ぎゃ','ぎゅ','ぎょ'],['gya','gyu','gyo']);
+add(['じゃ','じゅ','じょ'],['ja jya zya','ju jyu zyu','jo jyo zyo']);add(['びゃ','びゅ','びょ'],['bya','byu','byo']);
+add(['ぴゃ','ぴゅ','ぴょ'],['pya','pyu','pyo']);return m})();
+const typeUnits=()=>poolUnits().filter(u=>RJ[_h(u)]);
+function startType(){
+  const pool=typeUnits();gameScreen('Type & Bloom',10);G.qs=weightedSample(pool,Math.min(10,Math.max(pool.length,10))).slice(0,10);G.total=G.qs.length;typeQ()}
+function typeQ(){
+  if(G.i>=G.total){finish('Type & Bloom','',`${G.score} / ${G.total}`,G.score>=G.total*.8?'Your typing fingers are blooming! 🌸':'Nice try! Each round helps the sounds stick.');return}
+  const u=G.qs[G.i],acc=RJ[_h(u)],mx=Math.max(...acc.map(x=>x.length));G.locked=false;
+  $('gBody').innerHTML=`<div class="center" style="margin-top:14px"><p class="sub">Type the romaji for this letter, then press Enter.</p></div><div class="tb-card"><div class="tb-kana kana">${u}</div><div style="margin-top:14px"><input class="tb-in" id="tbIn" type="text" inputmode="latin" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" maxlength="5" aria-label="romaji"></div><div class="tb-ans" id="tbAns"></div></div><div class="center"><button class="btn pink" id="tbGo">OK</button></div>`;
+  const inp=$('tbIn');inp.focus();
+  const done=(typed)=>{if(G.locked)return;typed=typed.trim().toLowerCase();if(!typed)return;G.locked=true;const ok=acc.includes(typed);let given=null;
+    if(!ok){const hit=ALL.find(x=>RJ[_h(x)]&&RJ[_h(x)].includes(typed));given=hit||('x:'+typed)}
+    rec('type',u,ok,given);inp.disabled=true;inp.classList.add(ok?'ok':'bad');
+    $('tbAns').innerHTML=ok?'✓ '+acc[0]:`${acc[0]}`;if(ok)G.score++;speak(u);G.i++;gProg();setTimeout(typeQ,ok?900:1600)};
+  inp.oninput=()=>{const v=inp.value.trim().toLowerCase();if(acc.includes(v)&&!acc.some(a=>a!==v&&a.startsWith(v)))done(v);else if(v.length>=mx)done(v)};
+  inp.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();done(inp.value)}};
+  $('tbGo').onclick=()=>done(inp.value)}
+
 /* garden */
 function gardenHTML(stats,sel){
   return SETS.map(s=>`<h2>${s.jp} · ${s.en.replace(/ \(.*/,'')}</h2>`+ROWS.filter(r=>r.set===s.id).map(r=>`<div class="garden" style="margin-bottom:7px">${[0,1,2,3,4].map(k=>{const u=r.u[k];if(!u)return `<div class="gc empty"></div>`;const st=stats[u];const m=mastery(st);return `<div class="gc l${m}" title="${st?st.c+'/'+st.n:''}"><span class="kana">${u}</span><i>${EMO[m]}</i></div>`}).join('')}</div>`).join('')).join('')}
@@ -645,7 +694,7 @@ async function teacherDetail(id,name){
   const tot=rows.length,ok=rows.filter(r=>r.correct).length;
   const days={};rows.forEach(r=>{const d=new Date(r.created_at).toLocaleDateString();const x=days[d]||(days[d]={n:0,c:0});x.n++;if(r.correct)x.c++});
   const modes={};rows.forEach(r=>{const m=r.mode.replace(/\d$/,m=>'');const x=modes[m]||(modes[m]={n:0,c:0});x.n++;if(r.correct)x.c++});
-  const MN={write1:'Write · trace',write2:'Write · fade',write3:'Write · memory',sound:'Sound Match',catch:'Letter Catch',dict:'Listen & Write',puzzle:'Word Puzzle',memory:'Memory Match'};
+  const MN={write1:'Write · trace',write2:'Write · fade',write3:'Write · memory',sound:'Sound Match',catch:'Letter Catch',dict:'Listen & Write',type:'Type & Bloom',puzzle:'Word Puzzle',memory:'Memory Match'};
   const md={};rows.forEach(r=>{const x=md[r.mode]||(md[r.mode]={n:0,c:0});x.n++;if(r.correct)x.c++});
   const attention=Object.entries(st).filter(([u,s])=>s.n>=2&&(s.c/s.n<.7||s.recent.slice(-2).every(v=>v===0))).sort((a,b)=>a[1].c/a[1].n-b[1].c/b[1].n).slice(0,10);
   const conf={};rows.forEach(r=>{if(r.correct||!r.given||!isUnit(r.ch))return;const g=r.given.startsWith('w:confused>')?r.given.slice(11):(r.given.startsWith('w:')?null:r.given);if(g&&isUnit(g)){const k=r.ch+'→'+g;conf[k]=(conf[k]||0)+1}});
