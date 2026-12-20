@@ -367,9 +367,7 @@ function playClip(path, text, slow){
     a.playbackRate = slow ? 0.7 : 1;
     if("preservesPitch" in a) a.preservesPitch = true;
     cur = a;
-    a.play().catch(()=>{ if(text) tts(text, slow); });
-  }else if(text){
-    tts(text, slow);
+    a.play().catch(()=>{});   // teacher's own recording only — no computer voice
   }
 }
 function tts(text, slow){
